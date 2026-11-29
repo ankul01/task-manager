@@ -1,0 +1,49 @@
+{
+  "plan_id": "20261128-190055-create-ui-to-accept-task-creation-flow",
+  "slug": "create-ui-to-accept-task-creation-flow",
+  "requirement": "I want to create and manage tasks from UI. so come up with plan for this requirements.",
+  "tasks": [
+    {
+      "id": "task-api",
+      "title": "Implement Task CRUD REST API, JPA persistence, and tests",
+      "type": "api",
+      "description": "Add TaskStatus/TaskPriority enums, TaskEntity, TaskRepository, immutable Java record DTOs with Jakarta validation, transactional TaskService, TaskController (/api/tasks and /api/ping), RFC 7807 ProblemDetail handler, and JUnit 5 / MockMvc tests.",
+      "depends_on": [],
+      "owned_paths": [
+        "src/main/java/",
+        "src/test/java/",
+        "src/main/resources/application.properties",
+        "src/main/resources/application.yml",
+        "src/main/resources/db/",
+        "pom.xml"
+      ],
+      "skills": [
+        "backend-java"
+      ],
+      "acceptance_criteria": [
+        "GET/POST/PUT/PATCH/DELETE /api/tasks endpoints conform to DTO validation and RFC 7807 ProblemDetail error responses.",
+        "TaskEntity is never exposed in controller signatures or responses.",
+        "Zero-DB health check responds with HTTP 200 in under 50ms.",
+        "mvn -B test passes cleanly."
+      ]
+    },
+    {
+      "id": "task-ui",
+      "title": "Build responsive Task Management web UI",
+      "type": "ui",
+      "description": "Create index.html, styles.css, and app.js under src/main/resources/static/ implementing task creation, editing, quick status updates, deletion confirmation, search/status/priority filtering, loading/empty/error states, and XSS-safe DOM rendering.",
+      "depends_on": [
+        "task-api"
+      ],
+      "owned_paths": [
+        "src/main/resources/static/"
+      ],
+      "skills": [],
+      "acceptance_criteria": [
+        "UI loads cleanly at / on both mobile and desktop viewports.",
+        "Users can create, filter, search, edit, transition status, and delete tasks via /api/tasks.",
+        "Loading, empty, validation error, and API failure states render clearly without innerHTML XSS exposure."
+      ]
+    }
+  ]
+}
