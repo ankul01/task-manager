@@ -1,8 +1,10 @@
 package com.taskmanager.exception;
 
+import java.util.UUID;
+
 public class TaskNotFoundException extends RuntimeException {
 
-  public TaskNotFoundException(Long id) {
+  public TaskNotFoundException(UUID id) {
     super("Task not found: " + id);
   }
 }

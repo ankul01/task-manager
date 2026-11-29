@@ -4,41 +4,45 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "tasks")
 public class Task {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(updatable = false, nullable = false)
-    private Long id;
+  @Id
+  @Column(updatable = false, nullable = false, columnDefinition = "uuid")
+  private UUID id;
 
-    @NotBlank
-    @Column(nullable = false)
-    private String title;
+  @Column(nullable = false, length = 120)
+  private String title;
 
-    private String description;
+  @Column(length = 1000)
+  private String description;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private TaskStatus status;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private TaskStatus status;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private TaskPriority priority;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private TaskPriority priority;
 
-    @Column(updatable = false, nullable = false)
-    private Instant createdAt;
+  private LocalDate dueDate;
 
-  public Long getId() {
+  @Column(updatable = false, nullable = false)
+  private Instant createdAt;
+
+  @Column(nullable = false)
+  private Instant updatedAt;
+
+  public UUID getId() {
     return id;
   }
 
@@ -74,13 +78,30 @@ public class Task {
     this.priority = priority;
   }
 
+  public LocalDate getDueDate() {
+    return dueDate;
+  }
+
+  public void setDueDate(LocalDate dueDate) {
+    this.dueDate = dueDate;
+  }
+
   public Instant getCreatedAt() {
     return createdAt;
   }
 
+  public Instant getUpdatedAt() {
+    return updatedAt;
+  }
+
   @PrePersist
   void onCreate() {
-    createdAt = Instant.now();
+    if (id == null) {
+      id = UUID.randomUUID();
+    }
+    Instant now = Instant.now();
+    createdAt = now;
+    updatedAt = now;
     if (status == null) {
       status = TaskStatus.TODO;
     }
@@ -89,10 +110,21 @@ public class Task {
     }
   }
 
-  public void applyMutableFields(String title, String description, TaskStatus status, TaskPriority priority) {
+  @PreUpdate
+  void onUpdate() {
+    updatedAt = Instant.now();
+  }
+
+  public void applyMutableFields(
+      String title,
+      String description,
+      TaskStatus status,
+      TaskPriority priority,
+      LocalDate dueDate) {
     this.title = title;
     this.description = description;
     this.status = status;
     this.priority = priority;
+    this.dueDate = dueDate;
   }
 }
