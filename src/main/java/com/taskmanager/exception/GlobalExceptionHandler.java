@@ -98,6 +98,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.badRequest().body(detail);
   }
 
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
+    ProblemDetail detail =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
+    detail.setTitle("Internal Server Error");
+    enrich(detail);
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(detail);
+  }
+
   private static void enrich(ProblemDetail detail) {
     detail.setProperty("timestamp", Instant.now().toString());
   }
