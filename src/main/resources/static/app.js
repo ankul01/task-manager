@@ -12,6 +12,7 @@
     description: document.getElementById("description"),
     priority: document.getElementById("priority"),
     status: document.getElementById("status"),
+    statusField: document.getElementById("status-field"),
     dueDate: document.getElementById("dueDate"),
     submitBtn: document.getElementById("submit-btn"),
     cancelEdit: document.getElementById("cancel-edit"),
@@ -283,13 +284,20 @@
     setLoading(true);
     hideError();
     try {
-      const filtered = await apiFetch(buildQuery());
-      if (!el.filterStatus.value && !el.filterPriority.value && !el.searchQ.value.trim()) {
-        allTasks = filtered;
+      const hasFilters =
+        el.filterStatus.value || el.filterPriority.value || el.searchQ.value.trim();
+      let filtered;
+      if (hasFilters) {
+        const [filteredResult, all] = await Promise.all([
+          apiFetch(buildQuery()),
+          apiFetch(API),
+        ]);
+        filtered = filteredResult;
+        allTasks = all;
         updateSummary(allTasks);
       } else {
-        const all = await apiFetch(API);
-        allTasks = all;
+        filtered = await apiFetch(buildQuery());
+        allTasks = filtered;
         updateSummary(allTasks);
       }
       renderList(filtered);
@@ -304,7 +312,7 @@
     el.editId.value = "";
     el.form.reset();
     el.priority.value = "MEDIUM";
-    el.status.classList.add("hidden");
+    el.statusField.classList.add("hidden");
     el.cancelEdit.classList.add("hidden");
     setText(el.submitBtn, "Add task");
     clearFieldErrors();
@@ -316,7 +324,7 @@
     el.description.value = task.description || "";
     el.priority.value = task.priority;
     el.status.value = task.status;
-    el.status.classList.remove("hidden");
+    el.statusField.classList.remove("hidden");
     el.dueDate.value = task.dueDate || "";
     el.cancelEdit.classList.remove("hidden");
     setText(el.submitBtn, "Save changes");
